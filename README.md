@@ -5,7 +5,7 @@
 [![Zero Sorry](https://img.shields.io/badge/sorry%20%2F%20native__decide-0-brightgreen.svg)](#quick-verification)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-lightgrey.svg)](LICENSE)
 
-**Authors:** Haiyan Qin, Fengmin Zhu, Minxi Jin
+**Authors:** Haiyan Qin, Fengming Zhu, Minxi Jin
 
 This repository contains the **self-contained, zero-dependency Lean 4.19 formal proof library** accompanying the **VerInf** technical report (*VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels — From Agentic Coding to Production Sign-Off*).
 
@@ -93,7 +93,7 @@ If you find VerInf or these Lean 4.19 proof artifacts useful in your research or
 ```bibtex
 @misc{qin2026verinf,
   title        = {VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels -- From Agentic Coding to Production Sign-Off},
-  author       = {Qin, Haiyan and Zhu, Fengmin and Jin, Minxi},
+  author       = {Qin, Haiyan and Zhu, Fengming and Jin, Minxi},
   year         = {2026},
   month        = {December},
   howpublished = {Technical Report / Blog},
@@ -101,6 +101,14 @@ If you find VerInf or these Lean 4.19 proof artifacts useful in your research or
   url          = {https://github.com/qhy991/verinf-proofs}
 }
 ```
+
+---
+
+## Acknowledgments & Key References
+
+- **NVLitmus & NVIDIA PTX Memory Consistency Model**: [`NVlabs/NVLitmus`](https://github.com/NVlabs/NVLitmus); Daniel Lustig, Sameer Sahasrabuddhe, and Olivier Giroux, *A Formal Analysis of the NVIDIA PTX Memory Consistency Model* (ASPLOS '19, [`NVlabs/ptxmemorymodel`](https://github.com/NVlabs/ptxmemorymodel)); Daniel Lustig, Simon Cooksey, and Olivier Giroux, *Mixed-Proxy Extensions for the NVIDIA PTX Memory Consistency Model* (ISCA '22, [`NVlabs/mixedproxy`](https://github.com/NVlabs/mixedproxy)).
+- **Frontier Attention Specs**: Kimi Linear / KDA ([arXiv:2510.26692](https://arxiv.org/abs/2510.26692)), DeepSeek-V3.2 / DSA ([arXiv:2512.02556](https://arxiv.org/abs/2512.02556)), FlashAttention-3 ([arXiv:2407.08608](https://arxiv.org/abs/2407.08608)).
+- **Formal Verification Engines**: Lean 4 (de Moura & Ullrich, CADE '21), Z3 (de Moura & Bjørner, TACAS '08), and Z3 SPACER (Komuravelli, Gurfinkel & Chaki, CAV '14).
 
 ---
 

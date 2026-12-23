@@ -5,7 +5,7 @@
 [![Zero Sorry](https://img.shields.io/badge/sorry%20%2F%20native__decide-0-brightgreen.svg)](#quick-verification)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-lightgrey.svg)](LICENSE)
 
-**Authors:** Haiyan Qin, Fengmin Zhu, Minxi Jin (EvoInf-Labs)
+**Authors:** Haiyan Qin, Fengmin Zhu, Minxi Jin
 
 This repository contains the **self-contained, zero-dependency Lean 4.19 formal proof library** accompanying the **VerInf** technical report (*VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels — From Agentic Coding to Production Sign-Off*).
 
@@ -96,7 +96,7 @@ If you find VerInf or these Lean 4.19 proof artifacts useful in your research or
   author       = {Qin, Haiyan and Zhu, Fengmin and Jin, Minxi},
   year         = {2026},
   month        = {December},
-  howpublished = {EvoInf-Labs Technical Report / Blog},
+  howpublished = {Technical Report / Blog},
   note         = {Proof library: \url{https://github.com/qhy991/verinf-proofs}},
   url          = {https://github.com/qhy991/verinf-proofs}
 }

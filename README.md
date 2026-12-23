@@ -7,7 +7,7 @@
 
 **Authors:** Haiyan Qin, Fengming Zhu, Minxi Jin
 
-This repository contains the **self-contained, zero-dependency Lean 4.19 formal proof library** accompanying the **VerInf** technical report (*VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels — From Agentic Coding to Production Sign-Off*).
+This repository contains the **self-contained, zero-dependency Lean 4.19 formal proof library** accompanying the **VerInf** technical report ([*VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels — From Agentic Coding to Production Sign-Off*](https://qhy991.github.io/research/verinf/)).
 
 Every module compiles directly on stock Lean `4.19.0` (no Mathlib download required) in ~15 seconds with:
 - **400 machine-checked theorems** across 35 files (~11,200 LOC)
@@ -98,7 +98,7 @@ If you find VerInf or these Lean 4.19 proof artifacts useful in your research or
   month        = {December},
   howpublished = {Technical Report / Blog},
   note         = {Proof library: \url{https://github.com/qhy991/verinf-proofs}},
-  url          = {https://github.com/qhy991/verinf-proofs}
+  url          = {https://qhy991.github.io/research/verinf/}
 }
 ```
 

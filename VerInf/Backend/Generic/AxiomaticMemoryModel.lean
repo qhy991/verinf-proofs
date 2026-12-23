@@ -22,7 +22,7 @@ across VerInf's `O(Backends + Operators)` architecture (ADR-0004):
        and `st.async.complete_tx` vs `mbarrier.arrive.expect_tx` byte mismatches
        (`mbar_tx_mismatch_illegal`).
   3. **Multi-Chip Parameterization (`MemoryModelProfile`)**:
-     - `ptx94Profile` (NVIDIA Hopper / sm100 PTX 9.4)
+     - `ptx94Profile` (NVIDIA Blackwell/Hopper PTX 9.4)
      - `musaMp31Profile` (Moore Threads MTT S5000 `sysFenceNoFlush` + non-coherent `__ldg`)
      - `ascend910cProfile` (Huawei Ascend 910C pipe/cross-core proxies)
      - `hipMacaProfile` (AMD ROCm / Hygon BW1101 / MetaX C500 workgroup/agent scopes)
@@ -189,7 +189,7 @@ structure MemoryModelProfile where
   roCacheCoherent : Bool := false
   deriving DecidableEq, Repr
 
-/-- NVIDIA PTX ISA 9.4 (Hopper / sm100 `sm_90`/`sm_100`) profile. -/
+/-- NVIDIA PTX ISA 9.4 (Hopper / Blackwell `sm_90`/`sm_100`/`sm_103a`) profile. -/
 def ptx94Profile : MemoryModelProfile := {
   name := "nvidia_ptx_9_4"
   redFormsAcquire := false
@@ -825,6 +825,73 @@ def execIriwWeakFenceSc : Execution := {
 
 theorem cert_iriw_weak_fencesc_permitted :
     consistent ptx94Profile execIriwWeakFenceSc = true := by
+  decide
+
+/-! ### Ascend 910C DaVinci Cube-Vector (1:2 MIX) Workspace Handoff Certificates -/
+
+private def aicCore0 : ThreadId := { dev := 0, cluster := 0, block := 0, tid := 0 }
+private def aivCore0 : ThreadId := { dev := 0, cluster := 0, block := 1, tid := 0 }
+
+/-- Ascend 910C 1:2 MIX Cube→Vector GM workspace handoff with matched
+    `CrossCoreSetFlag` (`.release` GPU-scope on flag `loc=1`) + `CrossCoreWaitFlag`
+    (`.acquire` GPU-scope on flag `loc=1`): reading updated workspace `loc=0` (`42`)
+    is consistent and race-free under `ascend910cProfile`. -/
+def execAscendCubeVecSafe : Execution := {
+  events := [
+    { eid := 0, th := aicCore0, poIdx := 0, space := .global, proxy := .pipe, op := .initWrite, ord := .weak, scope := .sys, loc := 0, writeVal := 0 },
+    { eid := 1, th := aicCore0, poIdx := 0, space := .global, proxy := .pipe, op := .initWrite, ord := .weak, scope := .sys, loc := 1, writeVal := 0 },
+    { eid := 2, th := aicCore0, poIdx := 1, space := .global, proxy := .pipe, op := .write, ord := .weak, scope := .gpu, loc := 0, writeVal := 42 },
+    { eid := 3, th := aicCore0, poIdx := 2, space := .global, proxy := .pipe, op := .write, ord := .release, scope := .gpu, loc := 1, writeVal := 1 },
+    { eid := 4, th := aivCore0, poIdx := 1, space := .global, proxy := .pipe, op := .read, ord := .acquire, scope := .gpu, loc := 1, readVal := 1 },
+    { eid := 5, th := aivCore0, poIdx := 2, space := .global, proxy := .pipe, op := .read, ord := .weak, scope := .gpu, loc := 0, readVal := 42 }
+  ]
+  rf := [(3, 4), (2, 5)]
+  co := [(0, 2), (1, 3)]
+}
+
+theorem cert_ascend_cube_vec_safe :
+    consistent ascend910cProfile execAscendCubeVecSafe = true ∧
+    hasDataRace ascend910cProfile execAscendCubeVecSafe = false := by
+  decide
+
+/-- Ascend 910C Cube→Vector workspace handoff where the AIV core forgets
+    `CrossCoreWaitFlag` (or waits on a mismatched flag ID `loc=2` instead of `loc=1`):
+    reading stale workspace `0` is consistent AND witnesses a non-benign data race
+    between AIC FixPipe store (`eid=2`) and AIV MTE2 load (`eid=5`). -/
+def execAscendCubeVecMissingWaitRacy : Execution := {
+  events := [
+    { eid := 0, th := aicCore0, poIdx := 0, space := .global, proxy := .pipe, op := .initWrite, ord := .weak, scope := .sys, loc := 0, writeVal := 0 },
+    { eid := 1, th := aicCore0, poIdx := 0, space := .global, proxy := .pipe, op := .initWrite, ord := .weak, scope := .sys, loc := 1, writeVal := 0 },
+    { eid := 2, th := aicCore0, poIdx := 1, space := .global, proxy := .pipe, op := .write, ord := .weak, scope := .gpu, loc := 0, writeVal := 42 },
+    { eid := 3, th := aicCore0, poIdx := 2, space := .global, proxy := .pipe, op := .write, ord := .release, scope := .gpu, loc := 1, writeVal := 1 },
+    { eid := 4, th := aivCore0, poIdx := 1, space := .global, proxy := .pipe, op := .read, ord := .weak, scope := .gpu, loc := 0, readVal := 0 }
+  ]
+  rf := [(0, 4)]
+  co := [(0, 2), (1, 3)]
+}
+
+theorem cert_ascend_cube_vec_missing_wait_racy :
+    consistent ascend910cProfile execAscendCubeVecMissingWaitRacy = true ∧
+    hasDataRace ascend910cProfile execAscendCubeVecMissingWaitRacy = true := by
+  decide
+
+/-- Ascend 910C Cube→Vector workspace handoff WITH matched `CrossCoreSetFlag` +
+    `CrossCoreWaitFlag` attempting to read stale workspace `0`: FORBIDDEN (`consistent = false`). -/
+def execAscendCubeVecStaleForbidden : Execution := {
+  events := [
+    { eid := 0, th := aicCore0, poIdx := 0, space := .global, proxy := .pipe, op := .initWrite, ord := .weak, scope := .sys, loc := 0, writeVal := 0 },
+    { eid := 1, th := aicCore0, poIdx := 0, space := .global, proxy := .pipe, op := .initWrite, ord := .weak, scope := .sys, loc := 1, writeVal := 0 },
+    { eid := 2, th := aicCore0, poIdx := 1, space := .global, proxy := .pipe, op := .write, ord := .weak, scope := .gpu, loc := 0, writeVal := 42 },
+    { eid := 3, th := aicCore0, poIdx := 2, space := .global, proxy := .pipe, op := .write, ord := .release, scope := .gpu, loc := 1, writeVal := 1 },
+    { eid := 4, th := aivCore0, poIdx := 1, space := .global, proxy := .pipe, op := .read, ord := .acquire, scope := .gpu, loc := 1, readVal := 1 },
+    { eid := 5, th := aivCore0, poIdx := 2, space := .global, proxy := .pipe, op := .read, ord := .weak, scope := .gpu, loc := 0, readVal := 0 }
+  ]
+  rf := [(3, 4), (0, 5)]
+  co := [(0, 2), (1, 3)]
+}
+
+theorem cert_ascend_cube_vec_stale_forbidden :
+    consistent ascend910cProfile execAscendCubeVecStaleForbidden = false := by
   decide
 
 end VerInf.Backend.Generic.AxiomaticMemoryModel

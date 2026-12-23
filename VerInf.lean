@@ -1,8 +1,15 @@
 import VerInf.Backend.Contract
+import VerInf.Backend.Generic.HardwareProfile
 import VerInf.Backend.Generic.AxiomaticMemoryModel
+import VerInf.Backend.Generic.NpuPipeMachine
+import VerInf.Backend.AscendC.DaVinci.NpuPipeInstantiation
 import VerInf.Backend.Triton.Ttir.LoweringPreservation
 import VerInf.Backend.Cuda.Ptx.OfficialPtxSemantics
 import VerInf.Spec.OnlineAttention
 import VerInf.Spec.TopkSelection
+import VerInf.Spec.KdaGeneral
+import VerInf.Spec.DsaEndToEnd
+import VerInf.Spec.Csa
+import VerInf.AscendProtocol
 import VerInf.SystemContracts
 import VerInf.HostContractSoundness

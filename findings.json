@@ -177,6 +177,33 @@
       "theorem": null,
       "evidence": "none",
       "statement": "The PR widens the token index to tl.int64 before forming row offsets. No theorem here checks these files."
+    },
+    {
+      "id": "F-56264-bug",
+      "upstream": "https://github.com/sgl-project/sglang/pull/56264",
+      "status": "closed",
+      "pin": "027bf80f4f6cb3fc8f8f05b633e536fc97cc1fb6",
+      "paths": [
+        "python/sglang/kernels/aot/csrc/elementwise/pos_enc.cu"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.HostContractSoundness.nonunit_inner_stride_corrupts",
+      "evidence": "model",
+      "statement": "When s1 ≠ 1 and cols ≥ 2, the unit-stride address of element (0, 1) differs from row * s0 + 1 * s1."
+    },
+    {
+      "id": "F-2289-bug",
+      "upstream": "https://github.com/fla-org/flash-linear-attention/pull/2289",
+      "status": "closed",
+      "pin": "1e20f7a2c959907525db1665428822d0f7a3b5e8",
+      "paths": [
+        "fla/ops/gdn2/backends/triton_ascend/fused_recurrent.py",
+        "fla/ops/kda/backends/triton_ascend/fused_recurrent.py"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.HostContractSoundness.nonunit_inner_stride_corrupts",
+      "evidence": "model",
+      "statement": "When s1 ≠ 1 and cols ≥ 2, the unit-stride address of element (0, 1) differs from row * s0 + 1 * s1."
     }
   ]
 }

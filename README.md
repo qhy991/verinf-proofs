@@ -75,11 +75,11 @@ lake env lean scripts/verify_axioms.lean
 
 ## Public findings
 
-Status below was recorded on 2026-12-24. All seven pull requests were open. `scripts/check_hygiene.py` checks the recorded words and the theorem names. It does not query GitHub, and a passing check does not mean the pull-request diff was parsed or proved equivalent to the model.
+Status below was recorded on 2026-12-24. Seven pull requests were open. sglang#56264 and flash-linear-attention#2289 were closed and had not been merged. `scripts/check_hygiene.py` checks the recorded words and the theorem names. It does not query GitHub, and a passing check does not mean the pull-request diff was parsed or proved equivalent to the model.
 
 `model-refutation` and `model-fix` name one Lean declaration about an abstracted step, collector, or address expression. `source-patch` means the upstream diff is public and this repository has no theorem for it. `KdaGeneral.lean` is not a certificate for the KDA mask, and `gm_i32_stride_overflow_witness` is not cited: it only restates its hypothesis.
 
-<!-- findings-digest: rows=12 theorems=10 source-patch=2 refutations=7 fixes=3 -->
+<!-- findings-digest: rows=14 theorems=12 source-patch=2 refutations=9 fixes=3 -->
 
 | ID | Upstream | Pin | Claim | Theorem |
 |---|---|---|---|---|
@@ -95,10 +95,12 @@ Status below was recorded on 2026-12-24. All seven pull requests were open. `scr
 | F-27822-invert | [vllm-ascend#27822](https://github.com/vllm-project/vllm-ascend/pull/27822) | same pin | model-refutation | `inverted_zero_size_copyout_corrupts` |
 | F-27822-balance | [vllm-ascend#27822](https://github.com/vllm-project/vllm-ascend/pull/27822) | same pin | model-refutation | `uint32_ceildiv_mul_overflow_witness` |
 | F-27829-patch | [vllm-ascend#27829](https://github.com/vllm-project/vllm-ascend/pull/27829) | [`d0bed3c5`](https://github.com/vllm-project/vllm-ascend/commit/d0bed3c5f464478ed0af524e40530bc1c89f678a) `engram_gate.py` | source-patch | none |
+| F-56264-bug | [sglang#56264](https://github.com/sgl-project/sglang/pull/56264) | [`027bf80f`](https://github.com/sgl-project/sglang/commit/027bf80f4f6cb3fc8f8f05b633e536fc97cc1fb6) `pos_enc.cu` | model-refutation | `nonunit_inner_stride_corrupts` |
+| F-2289-bug | [flash-linear-attention#2289](https://github.com/fla-org/flash-linear-attention/pull/2289) | [`1e20f7a2`](https://github.com/fla-org/flash-linear-attention/commit/1e20f7a2c959907525db1665428822d0f7a3b5e8) `fused_recurrent.py` | model-refutation | `nonunit_inner_stride_corrupts` |
 
 The machine-readable copy is [`findings.json`](findings.json). Each `statement` field there is the property the named theorem actually has.
 
-F-271-class is the 32-bit product class. The pull request casts factors to `int64_t` in `combine.cu` and `head64/kernel.cuh`. The theorem is about PTX `mul.lo.s32` followed by `mad.wide.s32`, and its comment also names another PTX file. F-27822-tail, F-27822-invert, and F-27822-balance are the `InitOutputSingleCore` wrap, the inverted `actualSingleProcessSInnerSize == 0` copy, and the `ProcessBalance` uint32 `CeilDiv`. The file lists are in `findings.json`. None of those rows parses the fifteen headers. F-270-bug assumes an odd row index and an odd stride. The patch replaces an `int2` load at a possibly odd `extra_abs_pos` with two scalar loads, which is the alignment fact in F-270-fix.
+F-271-class is the 32-bit product class. The pull request casts factors to `int64_t` in `combine.cu` and `head64/kernel.cuh`. The theorem is about PTX `mul.lo.s32` followed by `mad.wide.s32`, and its comment also names another PTX file. F-27822-tail, F-27822-invert, and F-27822-balance are the `InitOutputSingleCore` wrap, the inverted `actualSingleProcessSInnerSize == 0` copy, and the `ProcessBalance` uint32 `CeilDiv`. The file lists are in `findings.json`. None of those rows parses the fifteen headers. F-270-bug assumes an odd row index and an odd stride. The patch replaces an `int2` load at a possibly odd `extra_abs_pos` with two scalar loads, which is the alignment fact in F-270-fix. F-56264-bug and F-2289-bug cite `nonunit_inner_stride_corrupts`: when the innermost stride is not 1 and there are at least two columns, `row * s0 + col` and `row * s0 + col * s1` disagree at element `(0, 1)`. sglang#56264 rejects `stride(-1) != 1` in `rotary_embedding`. flash-linear-attention#2289 multiplies the token index by `stride_indices_tok`. Those rows do not parse the diffs. `unit_inner_stride_homomorphic` is not cited, because it only equates the two formulas when the stride is already 1.
 
 ---
 

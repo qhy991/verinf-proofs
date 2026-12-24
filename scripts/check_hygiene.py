@@ -12,7 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 FINDING_CLAIMS = {"model-refutation", "model-fix", "source-patch"}
-FINDING_STATUS = {"open", "merged", "issue-only"}
+FINDING_STATUS = {"open", "merged", "closed", "issue-only"}
 FINDING_EVIDENCE = {"model", "observation", "silicon", "none"}
 FORBIDDEN_PRIVACY_PATTERNS = (
     r"/Users/",

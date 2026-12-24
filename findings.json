@@ -1,0 +1,182 @@
+{
+  "as_of": "2026-12-24",
+  "rows": [
+    {
+      "id": "F-421-bug",
+      "upstream": "https://github.com/deepseek-ai/DeepInfer/pull/421",
+      "status": "open",
+      "pin": "9b1201de15faae697db4419bef0554aa04861919",
+      "paths": [
+        "deepinfer/model_executor/layers/tilelang_ops/cuda/get_kv_index.py"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.Backend.Cuda.Ptx.Official.stepPtx_ldGlobal_before_pdl_wait_violates",
+      "evidence": "model",
+      "statement": "An enabled global load while PDL is required and griddepcontrol.wait has not run appends that instruction line to pdlViolations."
+    },
+    {
+      "id": "F-421-fix",
+      "upstream": "https://github.com/deepseek-ai/DeepInfer/pull/421",
+      "status": "open",
+      "pin": "9b1201de15faae697db4419bef0554aa04861919",
+      "paths": [
+        "deepinfer/model_executor/layers/tilelang_ops/cuda/get_kv_index.py"
+      ],
+      "claim": "model-fix",
+      "theorem": "VerInf.Backend.Cuda.Ptx.Official.execPtxSlice_gridDepWait_first_pdl_safe",
+      "evidence": "model",
+      "statement": "A gridDepWait instruction before any later PTX slice leaves pdlViolations empty in this step model."
+    },
+    {
+      "id": "F-43-bug",
+      "upstream": "https://github.com/deepseek-ai/DeepSelect/pull/43",
+      "status": "open",
+      "pin": "375d5bf053464635a5744785a193627dd6a845e5",
+      "paths": [
+        "csrc/cuda_kernels/v3_fp32/topk_select.cuh",
+        "csrc/cuda_kernels/common_parts.cuh"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.Spec.TopkSelection.unmasked_padded_slot_emits_oob",
+      "evidence": "model",
+      "statement": "An unmasked equality step with remaining quota emits a padded index that is at least endVocab."
+    },
+    {
+      "id": "F-43-fix",
+      "upstream": "https://github.com/deepseek-ai/DeepSelect/pull/43",
+      "status": "open",
+      "pin": "375d5bf053464635a5744785a193627dd6a845e5",
+      "paths": [
+        "csrc/cuda_kernels/v3_fp32/topk_select.cuh",
+        "csrc/cuda_kernels/common_parts.cuh"
+      ],
+      "claim": "model-fix",
+      "theorem": "VerInf.Spec.TopkSelection.masked_collector_exact_topk",
+      "evidence": "model",
+      "statement": "The masked collector emits exactly K indices, each strictly below endVocab, when the window has enough real candidates."
+    },
+    {
+      "id": "F-270-bug",
+      "upstream": "https://github.com/deepseek-ai/FlashMLA/pull/270",
+      "status": "open",
+      "pin": "6cb9589a3829a75eef53fde9493adeeaaefe989f",
+      "paths": [
+        "csrc/cuda_kernels/sm100/prefill/sparse/fwd_for_small_topk/head128/phase1.cuh"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.Backend.Cuda.Ptx.Official.ptxVecLoad_odd_stride_misaligns",
+      "evidence": "model",
+      "statement": "A 2*elemBytes vector address is misaligned when the base is aligned, the row index is odd, and the row stride is odd."
+    },
+    {
+      "id": "F-270-fix",
+      "upstream": "https://github.com/deepseek-ai/FlashMLA/pull/270",
+      "status": "open",
+      "pin": "6cb9589a3829a75eef53fde9493adeeaaefe989f",
+      "paths": [
+        "csrc/cuda_kernels/sm100/prefill/sparse/fwd_for_small_topk/head128/phase1.cuh"
+      ],
+      "claim": "model-fix",
+      "theorem": "VerInf.Backend.Cuda.Ptx.Official.ptxScalarLoad_always_aligned",
+      "evidence": "model",
+      "statement": "An elemBytes scalar address stays aligned for every index when the base is aligned to elemBytes."
+    },
+    {
+      "id": "F-271-class",
+      "upstream": "https://github.com/deepseek-ai/FlashMLA/pull/271",
+      "status": "open",
+      "pin": "932dcea5aa7e81e086f9ac9125a471c1d095d767",
+      "paths": [
+        "csrc/cuda_kernels/sm100/decode/sparse/head64/kernel.cuh",
+        "csrc/cuda_kernels/smxx/decode/combine/combine.cu"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.Backend.Cuda.Ptx.Official.ptxMulLoS32_then_madWideS32_backward_oob",
+      "evidence": "model",
+      "statement": "mul.lo.s32 followed by mad.wide.s32 yields an address strictly before base when idx * stride is in [2^31, 2^32)."
+    },
+    {
+      "id": "F-27821-patch",
+      "upstream": "https://github.com/vllm-project/vllm-ascend/pull/27821",
+      "status": "open",
+      "pin": "f0ebfd2bab7805d4828d268338257d15bc52fe4c",
+      "paths": [
+        "vllm_ascend/ops/triton/kda/chunk_delta_h.py",
+        "vllm_ascend/ops/triton/kda/fused_recurrent_kda.py",
+        "vllm_ascend/ops/triton/kda/kda.py"
+      ],
+      "claim": "source-patch",
+      "theorem": null,
+      "evidence": "none",
+      "statement": "The PR masks p_gk loads and widens KDA indices to tl.int64 before multiplication. No theorem here states that mask or checks these files."
+    },
+    {
+      "id": "F-27822-tail",
+      "upstream": "https://github.com/vllm-project/vllm-ascend/pull/27822",
+      "status": "open",
+      "pin": "ec106c15f10bd8798ceb418ae768ab40dc747834",
+      "paths": [
+        "csrc/attention/fused_scatter_copy_sparse_flash_attention/op_kernel/sparse_flash_attention_impl/fused_scatter_copy_sparse_flash_attention_kernel_mla.h",
+        "csrc/attention/fused_sparse_attention_overlap/op_kernel/arch22/fused_sparse_attention_overlap_kernel_mla.h",
+        "csrc/attention/kv_quant_sparse_attn_sharedkv/op_kernel/arch35/kv_quant_sparse_attn_sharedkv_scfa_block_vector.h",
+        "csrc/attention/kv_quant_sparse_flash_attention_vllm/op_kernel/arch35/kv_quant_sparse_flash_attention_vllm_service_vector_mla.h",
+        "csrc/attention/sparse_attn_sharedkv/op_kernel/arch32/sparse_attn_sharedkv_scfa_kernel.h",
+        "csrc/attention/sparse_attn_sharedkv/op_kernel/arch32/sparse_attn_sharedkv_swa_kernel.h",
+        "csrc/attention/sparse_flash_mla_vllm/op_kernel/arch22/sparse_flash_mla_vllm_csa_kernel.h",
+        "csrc/attention/sparse_flash_mla_vllm/op_kernel/arch22/sparse_flash_mla_vllm_swa_kernel.h"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.AscendProtocol.uint64_tail_underflow_oob_witness",
+      "evidence": "model",
+      "statement": "When total < offset and the chunk fits in the wrapped uint64 tail, min(tail, chunk) writes strictly past total."
+    },
+    {
+      "id": "F-27822-invert",
+      "upstream": "https://github.com/vllm-project/vllm-ascend/pull/27822",
+      "status": "open",
+      "pin": "ec106c15f10bd8798ceb418ae768ab40dc747834",
+      "paths": [
+        "csrc/attention/fused_scatter_copy_sparse_flash_attention/op_kernel/sparse_flash_attention_impl/fused_scatter_copy_sparse_flash_attention_service_vector_mla.h",
+        "csrc/attention/kv_quant_sparse_flash_attention_vllm/op_kernel/kv_quant_sparse_flash_attention_vllm_service_vector_mla.h",
+        "csrc/attention/sparse_attn_sharedkv/op_kernel/arch32/sparse_attn_sharedkv_scfa_block_vector.h",
+        "csrc/attention/sparse_attn_sharedkv/op_kernel/arch32/sparse_attn_sharedkv_swa_block_vector.h",
+        "csrc/attention/sparse_flash_attention_vllm/op_kernel/arch22/sparse_flash_attention_vllm_service_vector_mla.h",
+        "csrc/attention/sparse_flash_mla_vllm/op_kernel/arch22/sparse_flash_mla_vllm_csa_block_vector.h",
+        "csrc/attention/sparse_flash_mla_vllm/op_kernel/arch22/sparse_flash_mla_vllm_swa_block_vector.h"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.AscendProtocol.inverted_zero_size_copyout_corrupts",
+      "evidence": "model",
+      "statement": "The branch that copies only when sInner == 0 replaces a nonzero result with 0 whenever sInner > 0."
+    },
+    {
+      "id": "F-27822-balance",
+      "upstream": "https://github.com/vllm-project/vllm-ascend/pull/27822",
+      "status": "open",
+      "pin": "ec106c15f10bd8798ceb418ae768ab40dc747834",
+      "paths": [
+        "csrc/attention/sparse_attn_sharedkv/op_kernel/arch32/sparse_attn_sharedkv_scfa_kernel.h",
+        "csrc/attention/sparse_flash_mla_vllm/op_kernel/arch22/sparse_flash_mla_vllm_csa_kernel.h"
+      ],
+      "claim": "model-refutation",
+      "theorem": "VerInf.AscendProtocol.uint32_ceildiv_mul_overflow_witness",
+      "evidence": "model",
+      "statement": "For a = b = 65536, a uint32 CeilDiv(a * b, a + b) differs from the same quotient computed with the mathematical product."
+    },
+    {
+      "id": "F-27829-patch",
+      "upstream": "https://github.com/vllm-project/vllm-ascend/pull/27829",
+      "status": "open",
+      "pin": "d0bed3c5f464478ed0af524e40530bc1c89f678a",
+      "paths": [
+        "vllm_ascend/ops/triton/engram_gate.py",
+        "vllm_ascend/ops/triton/engram_gate_a3.py",
+        "vllm_ascend/ops/triton/hy_v4_flash/engram_gate.py"
+      ],
+      "claim": "source-patch",
+      "theorem": null,
+      "evidence": "none",
+      "statement": "The PR widens the token index to tl.int64 before forming row offsets. No theorem here checks these files."
+    }
+  ]
+}
